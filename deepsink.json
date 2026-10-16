@@ -56,8 +56,9 @@
     "patience_ms": 45000
   },
 
-  "backend": "bridge",
+  "backend": "openai",
   "_backend": "bridge=把请求交给推理 worker(经 deepsink_brain.py 收/回单)；openai=透传到真 API(填 openai 段)；echo=本地回显(自测/无脑联调)。",
+  "_backend_now": "2026-10-17 起指向小米 MiMo 开放平台（真模型），脑子不再由人接；bridge 保留作兜底/断网时的人肉通道。",
 
   "bridge": {
     "req_dir": "data/req",
@@ -76,10 +77,10 @@
   },
 
   "openai": {
-    "_reserved": "预留：以后接真 API 用。api_key 从环境变量读(默认 MCROBOT_LLM_KEY)，不写进本文件。把 backend 改成 'openai' 即启用。DeepSeek 示例：base_url=https://api.deepseek.com/v1, model=deepseek-chat。",
-    "base_url": "",
-    "api_key_env": "MCROBOT_LLM_KEY",
-    "model": ""
+    "_reserved": "上游真 API：api_key 从环境变量读（DEEPSINK_UPSTREAM_KEY，不写进本文件）。当前指向小米 MiMo 开放平台。换厂商只改 base_url + model。",
+    "base_url": "https://api.xiaomimimo.com/v1",
+    "api_key_env": "DEEPSINK_UPSTREAM_KEY",
+    "model": "mimo-v2.6-flash"
   },
 
   "billing": {
