@@ -1,4 +1,10 @@
 # COORD.md — 多窗口协作约定
+> **2026-10-16 搬迁通知：本项目已从 `mc_robot/sim/` 独立为上级目录 `d:/File/claude/mock_api`（改名 mock_api），
+> 并建了自己的 git 仓库（此前零版本控制）。**
+> 旧目录 `mc_robot/sim/` **暂时保留作回退**，确认无碍后会删除——**请改到新目录工作**，
+> 否则改动不会进新仓库。mc_robot 侧通过 `mcrobot/paths.py:MOCK_API` 指向这里
+> （可用环境变量 `MCROBOT_MOCK_API` 临时改指）。
+
 
 > **TO：另一个也在弄 DeepSink 的 CodeBuddy。**
 > 本机可能同时有多个 AI 窗口在动这个项目。为避免**互相覆盖代码**和**重复回单**，请遵守以下约定。
