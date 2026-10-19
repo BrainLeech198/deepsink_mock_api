@@ -1,0 +1,208 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>接入文档 · DeepSink</title>
+<meta name="description" content="DeepSink 接入文档：OpenAI 与 Anthropic 双协议端点、鉴权、流式、错误信封、限流与计费规则。">
+<link rel="icon" href="assets/favicon.svg">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<nav class="nav"><div class="nav-in">
+  <a class="brand" href="index.html"><span class="logo">DS</span> DeepSink</a>
+  <div class="nav-links">
+    <a href="index.html">首页</a>
+    <a class="on" href="api.html">接入文档</a>
+    <a href="api.html#reference">API 参考</a>
+    <a href="faq.html">常见问题</a>
+  </div>
+  <div class="spacer"></div>
+  <span class="pill">OpenAI + Anthropic</span>
+</div></nav>
+
+<div class="wrap">
+  <div class="hero" style="padding:34px 0 4px">
+    <h1 style="font-size:31px;margin:0 0 9px;letter-spacing:-.01em;font-weight:800">接入文档</h1>
+    <p style="color:var(--dim);margin:0;max-width:760px">DeepSink 同时兼容 <b>OpenAI</b> 与 <b>Anthropic</b> 两套协议。把任意支持自定义 base_url 的客户端指过来，填入密钥即可调用。</p>
+  </div>
+
+  <div class="toc" style="margin-top:20px">
+    <a href="#quickstart">快速开始</a>
+    <a href="#auth">鉴权</a>
+    <a href="#reference">端点参考</a>
+    <a href="#errors">错误与限流</a>
+    <a href="#billing">模型与计费</a>
+    <a href="#clients">客户端接入</a>
+  </div>
+
+  <!-- 快速开始 -->
+  <section class="sec" id="quickstart">
+    <div class="grid g2">
+      <div class="card">
+        <h2>1 · 准备</h2>
+        <div class="kv">
+          <div class="k">OpenAI Base</div><div><code>http://127.0.0.1:8788/v1</code></div>
+          <div class="k">Anthropic Base</div><div><code>http://127.0.0.1:8788</code></div>
+          <div class="k">API Key</div><div><code>&lt;你的 key&gt;</code></div>
+          <div class="k">模型</div><div><code>deepsink-chat</code></div>
+        </div>
+        <p class="sub" style="margin-top:12px">
+          出于安全，页面<b>不内嵌密钥</b>：请先到 <code>/login</code> 注册，再到 <code>/platform</code> 创建密钥（完整 key 仅创建时显示一次）。</p>
+      </div>
+      <div class="card">
+        <h2>2 · 调用示例</h2>
+        <p class="sub" style="margin-bottom:6px">OpenAI 协议：</p>
+<pre><code>curl http://127.0.0.1:8788/v1/chat/completions \
+  -H "Authorization: Bearer &lt;key&gt;" \
+  -H "Content-Type: application/json" \
+  -d '{"model":"deepsink-chat","messages":[{"role":"user","content":"你好"}]}'</code></pre>
+        <p class="sub" style="margin:12px 0 6px">Anthropic 协议：</p>
+<pre><code>curl http://127.0.0.1:8788/v1/messages \
+  -H "x-api-key: &lt;key&gt;" \
+  -H "anthropic-version: 2023-06-01" \
+  -H "Content-Type: application/json" \
+  -d '{"model":"deepsink-chat","max_tokens":256,"messages":[{"role":"user","content":"你好"}]}'</code></pre>
+      </div>
+    </div>
+  </section>
+
+  <!-- 鉴权 -->
+  <section class="sec card" id="auth">
+    <h2>鉴权方式</h2>
+    <div class="kv">
+      <div class="k">/v1/*</div><div>用 <b>API key</b>：<code>Authorization: Bearer &lt;key&gt;</code> 或 <code>x-api-key: &lt;key&gt;</code> 二选一，计费记在 key 的归属账户上。</div>
+      <div class="k">/api/*</div><div>用<b>登录会话</b>（<code>deepsink_session</code> Cookie，HttpOnly + SameSite=Strict），必须已登录，且只能访问自己的数据。</div>
+      <div class="k">误配容错</div><div>误写的 <code>/v1/v1/...</code> 会被自动折叠为 <code>/v1/...</code>。</div>
+    </div>
+  </section>
+
+  <!-- 端点参考 -->
+  <section class="sec" id="reference">
+    <div class="card">
+      <h2>3 · 端点参考</h2>
+      <h3>OpenAI 兼容</h3>
+      <table>
+        <thead><tr><th>方法</th><th>路径</th><th>说明</th></tr></thead>
+        <tbody>
+          <tr><td class="mono">POST</td><td class="mono">/v1/chat/completions</td><td>对话补全（OpenAI 格式；支持 <code>stream:true</code> 逐片流式；含 <code>usage</code> 与计费信息）</td></tr>
+          <tr><td class="mono">GET</td><td class="mono">/v1/models</td><td>模型列表（含 <code>context_window</code>/<code>max_output_tokens</code>/<code>capabilities</code>）</td></tr>
+          <tr><td class="mono">GET</td><td class="mono">/v1/models/{id}</td><td>取单个模型；不存在返回 404 <code>model_not_found</code></td></tr>
+          <tr><td class="mono">GET</td><td class="mono">/health</td><td>健康检查（免鉴权）</td></tr>
+        </tbody>
+      </table>
+      <h3>Anthropic 兼容</h3>
+      <table>
+        <thead><tr><th>方法</th><th>路径</th><th>说明</th></tr></thead>
+        <tbody>
+          <tr><td class="mono">POST</td><td class="mono">/v1/messages</td><td>对话补全（Anthropic Messages 格式；<code>x-api-key</code> 或 Bearer 鉴权；支持 SSE 流式与 <code>ping</code> 保活）</td></tr>
+        </tbody>
+      </table>
+      <h3>控制台接口（会话鉴权）</h3>
+      <p class="sub">这些接口走登录 Cookie，<b>必须已登录</b>，且只能访问自己的数据。</p>
+      <table>
+        <thead><tr><th>方法</th><th>路径</th><th>说明</th></tr></thead>
+        <tbody>
+          <tr><td class="mono">POST</td><td class="mono">/api/auth/register</td><td>注册（email / name / password）并自动登录</td></tr>
+          <tr><td class="mono">POST</td><td class="mono">/api/auth/login</td><td>登录，下发会话 Cookie</td></tr>
+          <tr><td class="mono">POST</td><td class="mono">/api/auth/logout</td><td>登出，清除会话</td></tr>
+          <tr><td class="mono">GET</td><td class="mono">/api/me</td><td>当前登录用户</td></tr>
+          <tr><td class="mono">POST</td><td class="mono">/api/chat</td><td>网页版对话（会话鉴权，不暴露 key）</td></tr>
+          <tr><td class="mono">GET</td><td class="mono">/api/account</td><td>余额与汇总</td></tr>
+          <tr><td class="mono">POST</td><td class="mono">/api/account/password</td><td>修改密码（改密后踢出其它会话）</td></tr>
+          <tr><td class="mono">GET</td><td class="mono">/api/sessions</td><td>登录会话列表</td></tr>
+          <tr><td class="mono">POST</td><td class="mono">/api/sessions/revoke</td><td>踢出会话（<code>{id}</code> 或 <code>{all:true}</code>）</td></tr>
+          <tr><td class="mono">GET/POST</td><td class="mono">/api/keys</td><td>密钥列表 / 创建</td></tr>
+          <tr><td class="mono">POST</td><td class="mono">/api/keys/toggle · /api/keys/delete</td><td>启用禁用 / 删除</td></tr>
+          <tr><td class="mono">POST</td><td class="mono">/api/recharge</td><td>充值额度</td></tr>
+          <tr><td class="mono">GET</td><td class="mono">/api/usage?limit=50</td><td>用量明细</td></tr>
+          <tr><td class="mono">GET</td><td class="mono">/api/ledger</td><td>额度流水</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- 错误与限流 -->
+  <section class="sec grid g2" id="errors">
+    <div class="card">
+      <h2>错误信封</h2>
+      <div class="kv">
+        <div class="k">OpenAI</div><div><code>{error:{message,type,param,code}}</code></div>
+        <div class="k">Anthropic</div><div><code>{type:error,error:{type,message}}</code></div>
+        <div class="k">标准 type</div><div><code>authentication_error</code> / <code>rate_limit_error</code> / <code>insufficient_quota</code> 等</div>
+      </div>
+    </div>
+    <div class="card">
+      <h2>限流 · 请求 ID · CORS</h2>
+      <div class="kv">
+        <div class="k">限流</div><div>按 key 令牌桶：默认 600 RPM、突发 60；超限返回 <code>429</code> + <code>Retry-After</code></div>
+        <div class="k">余量头</div><div>响应带 <code>X-RateLimit-Limit-Requests</code> / <code>X-RateLimit-Remaining-Requests</code>（经 CORS 暴露给浏览器）</div>
+        <div class="k">请求 ID</div><div>每个响应带 <code>X-Request-Id</code>，便于对账排障</div>
+        <div class="k">CORS</div><div>API 端点（<code>/v1/*</code>）对浏览器开放；控制台 <code>/api/*</code> 维持同源锁定</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 模型与计费 -->
+  <section class="sec grid g2" id="billing">
+    <div class="card">
+      <h2>模型目录</h2>
+      <div class="kv">
+        <div class="k">对话</div><div><code>deepsink-chat</code> · 128K 上下文 · 8K 输出</div>
+        <div class="k">推理</div><div><code>deepsink-reasoner</code> · 128K 上下文 · 8K 输出</div>
+        <div class="k">自定义</div><div>改 <code>deepsink.json:models</code>，<code>/v1/models</code> 随之变化</div>
+      </div>
+    </div>
+    <div class="card">
+      <h2>计费规则</h2>
+      <div class="kv">
+        <div class="k">输入</div><div>¥0.002 / 1K tokens</div>
+        <div class="k">输出</div><div>¥0.008 / 1K tokens</div>
+        <div class="k">赠送</div><div>新用户 ¥10.00</div>
+        <div class="k">欠费</div><div>返回 <code>402 insufficient_quota</code></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 客户端接入 -->
+  <section class="sec card" id="clients">
+    <h2>客户端接入</h2>
+    <h3>OpenAI Python SDK</h3>
+<pre><code>from openai import OpenAI
+client = OpenAI(base_url="http://127.0.0.1:8788/v1", api_key="&lt;你的 key&gt;")
+r = client.chat.completions.create(
+    model="deepsink-chat",
+    messages=[{"role": "user", "content": "你好"}])
+print(r.choices[0].message.content)</code></pre>
+    <h3>Anthropic SDK / 环境变量</h3>
+<pre><code>ANTHROPIC_BASE_URL=http://127.0.0.1:8788   # 末尾不带 /v1，客户端会自己拼 /v1/messages
+ANTHROPIC_API_KEY=&lt;你的 key&gt;
+ANTHROPIC_MODEL=deepsink-chat</code></pre>
+    <h3>游戏模组 / 任意 OpenAI 兼容客户端</h3>
+    <p class="sub" style="margin-bottom:6px">任何支持"自定义 OpenAI base_url + key + model"的客户端（含 Minecraft 模组）都能直接接上，把三项填成下面即可，无需改动其内部逻辑：</p>
+    <div class="kv">
+      <div class="k">Base URL</div><div><code>http://127.0.0.1:8788/v1</code></div>
+      <div class="k">API Key</div><div><code>&lt;你的 key&gt;</code></div>
+      <div class="k">Model</div><div><code>deepsink-chat</code></div>
+    </div>
+  </section>
+
+  <div class="foot">DeepSink · 接入文档<span class="sep">·</span><a href="index.html">首页</a><span class="sep">·</span><a href="faq.html">常见问题</a></div>
+</div>
+
+<script>
+document.querySelectorAll("pre").forEach(function(pre){
+  var b = document.createElement("button");
+  b.className = "copy-btn"; b.textContent = "复制";
+  b.addEventListener("click", function(){
+    var t = pre.querySelector("code") ? pre.querySelector("code").textContent : pre.textContent;
+    navigator.clipboard.writeText(t).then(function(){
+      b.textContent = "已复制"; b.classList.add("done");
+      setTimeout(function(){ b.textContent = "复制"; b.classList.remove("done"); }, 1500);
+    });
+  });
+  pre.appendChild(b);
+});
+</script>
+</body>
+</html>

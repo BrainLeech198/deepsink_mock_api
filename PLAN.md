@@ -34,11 +34,22 @@
 
 | # | 项 | 说明 |
 |---|---|---|
-| C1 | 独立 git 仓库 | `sim/` 目前在主仓库里（旧 `tools/ai_*.py`、`instance/ai_server/` 是迁移源）；可择机 `git init` 独立成仓 |
+| C1 | 独立 git 仓库 | ✅ 已完成（2026-10-16 独立为 `mock_api`，2026-10-19 发布 Gitee `Mr_brainleech/deepsink` + GitHub 自动镜像） |
 | C2 | 配置文件 schema 校验 | 启动时校验 `deepsink.json` 字段，缺项给明确报错而非 KeyError |
 | C3 | 结构化日志 | 现在是 `print(..., stderr)`；可换成带级别/请求 id 的日志文件 |
 | C4 | 优雅退出 / 信号处理 | `serve_forever` 已接 KeyboardInterrupt；可补 SIGTERM、清理 |
 | C5 | 覆盖度补充 | 数据竞争、超大并发的压力测试（本地部署优先级低） |
+
+## C+. 发布链路（2026-10-19 完成）
+
+| # | 项 | 状态 |
+|---|---|---|
+| P1 | MIT LICENSE + README 徽章/截图/仓库链接 | ✅ |
+| P2 | `docs/` GitHub Pages 静态站点（产品首页/接入文档/FAQ，纯静态） | ✅ |
+| P3 | `.github/workflows/test.yml` CI（Python 3.10–3.13 矩阵） | ✅ |
+| P4 | Gitee 主仓库 + GitHub 自动镜像 | ✅（镜像在 Gitee 侧配置） |
+| P5 | GitHub Pages 开启（Settings → Pages → master `/docs`） | 待用户在 GitHub 网页操作 |
+| P6 | 对外截图四张（现拍，禁完整 key、禁 mock 字样） | ✅ |
 
 ---
 

@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>常见问题 · DeepSink</title>
+<meta name="description" content="DeepSink 常见问题：安全边界、已知限制、流式行为、部署与开发指南。">
+<link rel="icon" href="assets/favicon.svg">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<nav class="nav"><div class="nav-in">
+  <a class="brand" href="index.html"><span class="logo">DS</span> DeepSink</a>
+  <div class="nav-links">
+    <a href="index.html">首页</a>
+    <a href="api.html">接入文档</a>
+    <a href="api.html#reference">API 参考</a>
+    <a class="on" href="faq.html">常见问题</a>
+  </div>
+  <div class="spacer"></div>
+  <span class="pill">FAQ</span>
+</div></nav>
+
+<div class="wrap">
+  <div class="hero" style="padding:34px 0 4px">
+    <h1 style="font-size:31px;margin:0 0 9px;letter-spacing:-.01em;font-weight:800">常见问题</h1>
+    <p style="color:var(--dim);margin:0;max-width:760px">安全边界、已知限制与开发指南。</p>
+  </div>
+
+  <section class="sec">
+    <h2 style="font-size:18px;margin:20px 0 12px">安全须知</h2>
+    <p style="color:var(--dim);font-size:14px;max-width:820px">本服务面向本地部署，默认只绑 <code>127.0.0.1</code>，并做了多层加固：</p>
+    <div class="card" style="margin-top:14px">
+      <table>
+        <thead><tr><th>措施</th><th>作用</th></tr></thead>
+        <tbody>
+          <tr><td>Host 白名单</td><td>挡 DNS rebinding——恶意网页把域名解析到 127.0.0.1 也无法冒充同源</td></tr>
+          <tr><td>Origin 同源校验</td><td>跨域写请求一律 403，挡 CSRF</td></tr>
+          <tr><td>OPTIONS 不下发 CORS 许可</td><td>浏览器跨域预检直接失败（仅 <code>/v1/*</code> 例外，那是给客户端用的）</td></tr>
+          <tr><td>页面不内嵌 key</td><td>密钥只在创建时返回一次；控制台接口全部要求登录</td></tr>
+          <tr><td>页面安全响应头</td><td><code>CSP</code> / <code>X-Frame-Options: DENY</code> / <code>Permissions-Policy</code></td></tr>
+          <tr><td>登录节流</td><td>同一邮箱连续失败多次后临时锁定，返回 429</td></tr>
+          <tr><td>请求体上限 1 MiB</td><td>挡超大 body 撑爆内存</td></tr>
+        </tbody>
+      </table>
+      <p class="sub" style="margin:14px 0 0">⚠ <b>不要把 <code>host</code> 改成 <code>0.0.0.0</code></b> 暴露到局域网/公网——那会让上面这些保护的意义大打折扣。若要对外共享，请自行加反向代理 + TLS + 真鉴权。</p>
+    </div>
+  </section>
+
+  <section class="sec">
+    <h2 style="font-size:18px;margin:20px 0 12px">常见问题</h2>
+
+    <details open>
+      <summary>什么是「推理 worker」后端？</summary>
+      <div class="a">
+        <p>DeepSink 的应答来源可插拔。<code>bridge</code> 后端把请求落成文件队列，由本机的推理 worker（<code>deepsink_brain.py</code>）收单、回单——多个窗口可以并行接单，认领用原子锁保证同一条请求只被一个 worker 处理。</p>
+        <p><code>openai</code> 后端则透传到真正的 OpenAI 兼容上游 API；<code>echo</code> 后端本地回显，用于自测。一个配置字段即可切换。</p>
+      </div>
+    </details>
+
+    <details>
+      <summary>流式响应为什么"先开口，后回答"？</summary>
+      <div class="a">
+        <p>这是网关行为：请求一到先开流发首片，等应答期间周期性保活（OpenAI 发 SSE 注释行、Anthropic 发协议自带 <code>ping</code> 事件）——客户端永远先看到"开始回了"，不会干等。</p>
+        <p>若应答方超过耐心上限（默认 45s）仍未回复，客户端拿到的是一句完整的人话兜底文案，而不是错误。相关参数在 <code>deepsink.json:gateway</code>。</p>
+      </div>
+    </details>
+
+    <details>
+      <summary>可以接真实的 agent 客户端吗？</summary>
+      <div class="a">
+        <p>单轮问答完全可以。但带工具定义、要求多轮 <code>tool_use</code> 循环的完整 agent 流程，<code>bridge</code> 后端撑不住（每单需 worker 接）——这类场景请把后端切成 <code>openai</code> 接真 API。</p>
+      </div>
+    </details>
+
+    <details>
+      <summary>Token 用量是怎么算的？</summary>
+      <div class="a">
+        <p>按「字符数 ÷ 1.6」粗估（<code>deepsink.json:billing.chars_per_token</code> 可调），用于计费与配额控制，不是真分词器。</p>
+      </div>
+    </details>
+
+    <details>
+      <summary>返回 401 / 402 / 429 / 403 分别是什么意思？</summary>
+      <div class="a">
+        <p><code>401</code> key 无效或被禁用（注意 <code>Authorization: Bearer</code> 与 <code>x-api-key</code> 二选一）；<code>402</code> 余额不足，去开放平台充值；<code>429</code> 触发限流或登录节流，看 <code>Retry-After</code>；<code>403</code> Host 不在白名单，或对 <code>/api/*</code> 发了跨域写请求。</p>
+      </div>
+    </details>
+
+    <details>
+      <summary>页面显示 <code>: ka</code> 或 <code>ping</code> 但没有正文？</summary>
+      <div class="a">
+        <p>那是网关在等应答期间的保活字节（SSE 注释 / Anthropic ping 事件），不是错误——应答到了就出正文。</p>
+      </div>
+    </details>
+  </section>
+
+  <section class="sec">
+    <h2 style="font-size:18px;margin:20px 0 12px">部署与开发</h2>
+    <div class="grid g2">
+      <div class="card">
+        <h2>运行要求</h2>
+        <div class="kv">
+          <div class="k">运行时</div><div>Python 3.10+，<b>纯标准库</b>，无第三方依赖</div>
+          <div class="k">数据库</div><div>SQLite 单文件（默认 <code>~/DeepSink/deepsink.db</code>）</div>
+          <div class="k">监听</div><div>默认 <code>127.0.0.1:8788</code>，<code>--port</code> 可换</div>
+        </div>
+      </div>
+      <div class="card">
+        <h2>跑测试</h2>
+        <div class="kv">
+          <div class="k">单测</div><div><code>python test_deepsink.py</code>（纯标准库 unittest）</div>
+          <div class="k">覆盖</div><div>双协议（含 SSE 流式）、账户/计费、安全守卫、多 worker 认领与协作</div>
+          <div class="k">CI</div><div>GitHub Actions 推送即跑（见仓库 <code>.github/workflows</code>）</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div class="foot">DeepSink · 常见问题<span class="sep">·</span><a href="index.html">首页</a><span class="sep">·</span><a href="api.html">接入文档</a></div>
+</div>
+
+<script>
+document.querySelectorAll("pre").forEach(function(pre){
+  var b = document.createElement("button");
+  b.className = "copy-btn"; b.textContent = "复制";
+  b.addEventListener("click", function(){
+    var t = pre.querySelector("code") ? pre.querySelector("code").textContent : pre.textContent;
+    navigator.clipboard.writeText(t).then(function(){
+      b.textContent = "已复制"; b.classList.add("done");
+      setTimeout(function(){ b.textContent = "复制"; b.classList.remove("done"); }, 1500);
+    });
+  });
+  pre.appendChild(b);
+});
+</script>
+</body>
+</html>

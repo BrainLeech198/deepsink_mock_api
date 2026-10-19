@@ -225,8 +225,21 @@ python deepsink_brain.py ping --worker 名               # 手动登记在线（
 - `PLAN.md` — 待办与路线图
 - `COORD.md` — **多窗口协作约定**（本机可能有别的 AI 窗口在弄同一项目：谁改源码、接单统一走带锁 watch、服务重启先打招呼）
 - `/docs` 页面 — 面向"接入方"的协议与端点表
+- `docs/` 目录 — **对外静态站点**（GitHub Pages：产品首页 + 接入文档 + FAQ），纯 HTML/CSS 无构建，改页面只动这个目录
 - `deepsink.json` 内每个字段都有 `_说明` 注释
 - 记忆：本项目在 AI 记忆里的条目名为「DeepSink 本地 AI 服务」
+
+---
+
+## 7.5 公开发布（2026-10-19）
+
+- **主仓库**：Gitee `Mr_brainleech/deepsink`（`git remote add origin https://gitee.com/Mr_brainleech/deepsink.git`）。
+- **GitHub 镜像**：Gitee 侧配了仓库镜像，推送 Gitee 后自动同步到 GitHub；GitHub Actions（`.github/workflows/test.yml`）镜像过去后自动跑单测。
+- **GitHub Pages**：站点源码在 `docs/`（`index.html` 产品首页 / `api.html` 接入文档 / `faq.html` FAQ / `assets/` 样式+截图 / `.nojekyll`）。
+  在 GitHub 仓库 Settings → Pages 选 `master` 分支 `/docs` 目录开启。**注意 Pages 域名在 GitHub 侧，不在 Gitee**。
+- **截图纪律**：对外只用现拍截图（`docs/assets/shot-*.png`，禁出现完整 API key——密钥横幅出现的那张作废重拍）；
+  旧版带"mock"字样的截图（`_shots/` 里的 v1 时代图）**不得**用于任何对外物料（§4.7）。
+- 改 `docs/` 页面时遵守 §4.7（DeepSink 口径）与 §4.2（不内嵌 key）；页面是纯静态的，别引入需要构建的东西。
 
 ---
 

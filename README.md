@@ -1,5 +1,11 @@
 # DeepSink — 本机部署的 AI 服务平台
 
+[![Gitee](https://img.shields.io/badge/Gitee-Mr_brainleech%2Fdeepsink-c71d23?logo=gitee&logoColor=white)](https://gitee.com/Mr_brainleech/deepsink)
+[![GitHub mirror](https://img.shields.io/badge/GitHub-镜像自动同步-181717?logo=github&logoColor=white)](https://github.com/BrainLeech198/deepsink)
+[![License: MIT](https://img.shields.io/badge/License-MIT-28e2ff.svg)](LICENSE)
+[![Python](https://img.shields.io/badge/Python-3.10%2B-3776ab?logo=python&logoColor=white)](https://www.python.org/)
+[![Tests](https://img.shields.io/badge/tests-unittest-37e6a6)](#测试)
+
 把本机变成一台完整的 AI 服务平台：官网 + 网页版对话 + 开放平台控制台 + 注册登录 + API key + 额度计费，
 对外同时说 **OpenAI** 与 **Anthropic** 两套协议。任何只认这两套协议的客户端（MC 模组、SDK、工具）
 把 `base_url` 指过来就能获得 AI 能力——而**应答由谁提供**由后端决定。
@@ -16,7 +22,6 @@
 ## 快速开始
 
 ```bash
-cd sim
 python deepsink_server.py serve                 # 默认 http://127.0.0.1:8788
 ```
 
@@ -31,8 +36,20 @@ python deepsink_server.py serve                 # 默认 http://127.0.0.1:8788
 | 开放平台 | `/platform` | 密钥管理、用量、流水、充值、会话管理 |
 | 文档 | `/docs` | 双协议快速开始 + 端点表 |
 
-首次启动会把旧的 JSON 账本（`sim/data/account.json`、`keys.json`、`apikey`）**自动迁入一个本机账户**
+首次启动若数据库为空，且存在旧版 JSON 账本（`data/account.json`、`keys.json`、`apikey`），会**自动迁入一个本机账户**
 （`local@deepsink`），余额与密钥都保留。
+
+---
+
+## 产品截图
+
+| 页面 | 截图 |
+|---|---|
+| 官网 | ![官网](docs/assets/shot-index.png) |
+| 开放平台（控制台） | ![开放平台](docs/assets/shot-platform.png) |
+| 网页版对话 | ![对话](docs/assets/shot-chat.png) |
+| 文档 | ![文档](docs/assets/shot-docs.png) |
+| 登录 / 注册 | ![登录](docs/assets/shot-login.png) |
 
 ---
 
@@ -178,10 +195,11 @@ python deepsink_server.py client "你好" [--stream] [--key sk-...]
 ## 目录结构
 
 ```
-sim/
+mock_api/
 ├── AGENTS.md            # 给 AI/新窗口的操作手册（先读它）
 ├── PLAN.md              # 开发计划 / 待办
 ├── COORD.md             # 多窗口协作约定
+├── LICENSE              # MIT
 ├── deepsink_server.py   # 服务本体（双协议 + 账户 + 计费 + 安全守卫）
 ├── deepsink_store.py    # 账本层（SQLite：users/sessions/api_keys/usage/ledger）
 ├── deepsink_bridge.py   # 推理队列：多 worker 认领锁 + 快照 + 黑板/心跳
@@ -189,6 +207,8 @@ sim/
 ├── deepsink.json        # 配置
 ├── test_deepsink.py     # 单测
 ├── web/                 # 前端（index/status/login/chat/platform/docs + assets）
+├── docs/                # GitHub Pages 静态站点（产品首页 + 接入文档 + FAQ，纯静态无构建）
+├── .github/workflows/   # CI：推送即跑单测（Python 3.10–3.13 矩阵）
 └── data/                # 运行期文件（bridge 队列、日志），已 gitignore
 ```
 
@@ -196,10 +216,19 @@ sim/
 
 ---
 
+## 仓库与发布
+
+- **Gitee（主仓库）**：<https://gitee.com/Mr_brainleech/deepsink>
+- **GitHub（自动镜像）**：<https://github.com/BrainLeech198/deepsink>，每次推送 Gitee 后自动同步。
+- **GitHub Pages**：`docs/` 目录即静态站点（产品首页 / 接入文档 / FAQ），在 GitHub 仓库 Settings → Pages 选择 `master` 分支 `/docs` 开启。
+- 截图来源：`_shots/`（本地，gitignore）；对外用的四张在 `docs/assets/`，由本机实例现拍（echo 后端）。
+
+---
+
 ## 测试
 
 ```bash
-cd sim && python test_deepsink.py
+python test_deepsink.py
 ```
 
 覆盖：双协议（含 SSE 流式分片）、`/v1/v1` 容错、HEAD、`X-Request-Id`、限流响应头、`/v1` CORS、

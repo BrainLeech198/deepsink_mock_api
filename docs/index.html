@@ -1,0 +1,171 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DeepSink · 一个端点，接入所有大模型客户端</title>
+<meta name="description" content="DeepSink 是本地部署的 AI 服务平台：同时兼容 OpenAI 与 Anthropic 双协议，内置开放平台、API 密钥与额度计费。">
+<link rel="icon" href="assets/favicon.svg">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<nav class="nav"><div class="nav-in">
+  <a class="brand" href="index.html"><span class="logo">DS</span> DeepSink</a>
+  <div class="nav-links">
+    <a class="on" href="index.html">首页</a>
+    <a href="api.html">接入文档</a>
+    <a href="api.html#reference">API 参考</a>
+    <a href="faq.html">常见问题</a>
+  </div>
+  <div class="spacer"></div>
+  <a class="repo-btn" href="https://gitee.com/Mr_brainleech/deepsink" target="_blank" rel="noopener">
+    <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.63-.18 1.31-.27 1.98-.27.67 0 1.35.09 1.98.27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg>
+    Gitee</a>
+  <a class="repo-btn" href="https://github.com/BrainLeech198/deepsink" target="_blank" rel="noopener">
+    <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.63-.18 1.31-.27 1.98-.27.67 0 1.35.09 1.98.27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg>
+    GitHub</a>
+</div></nav>
+
+<div class="wrap">
+  <!-- Hero -->
+  <section class="hero-split">
+    <div class="hcol">
+      <span class="tag">OpenAI + Anthropic 双协议 · 本地部署</span>
+      <h1>一个端点，<span class="grad">接入所有大模型客户端</span></h1>
+      <p class="lead">
+        DeepSink 提供与 <code>OpenAI</code> 和 <code>Anthropic</code> 完全兼容的 API：
+        把客户端的 <code>base_url</code> 指向本服务，任意 SDK、命令行工具或游戏模组即刻获得对话与推理能力。
+        账户、API 密钥与用量计费一体内建，应答来源可插拔。
+      </p>
+      <div class="cta-row">
+        <a class="btn-primary" href="api.html">接入文档 →</a>
+        <a class="btn" href="https://gitee.com/Mr_brainleech/deepsink" target="_blank" rel="noopener">查看源码</a>
+      </div>
+      <div class="cta-row" style="margin-bottom:0">
+        <span class="badge ok">● 纯 Python 标准库</span>
+        <span class="badge">双协议</span>
+        <span class="badge">SSE 流式</span>
+        <span class="badge">MIT</span>
+      </div>
+    </div>
+    <div class="hcol">
+      <div class="term-card">
+        <div class="term-h"><span class="wdot r"></span><span class="wdot y"></span><span class="wdot g"></span>
+          <span class="t">curl 试一下</span></div>
+<pre><code>curl http://127.0.0.1:8788/v1/chat/completions \
+  -H "Authorization: Bearer $DEEPSINK_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{"model":"deepsink-chat","messages":[{"role":"user","content":"你好"}]}'</code></pre>
+      </div>
+    </div>
+  </section>
+
+  <!-- 特性 -->
+  <section class="sec">
+    <p class="sec-label">核心能力</p>
+    <div class="grid g4">
+      <div class="card feat"><div class="ic">⇄</div><h3>双协议兼容</h3>
+        <p>同时支持 <b>OpenAI</b>（<code>/v1/chat/completions</code>）与 <b>Anthropic</b>（<code>/v1/messages</code>），含 SSE 流式输出。</p></div>
+      <div class="card feat"><div class="ic">🔑</div><h3>开放平台</h3>
+        <p>签发、禁用与删除 API 密钥；实时查看调用量、Token 用量与账户余额。</p></div>
+      <div class="card feat"><div class="ic">¥</div><h3>按量计费</h3>
+        <p>按输入 / 输出 Token 计费；余额不足返回标准 <code>402 insufficient_quota</code>。</p></div>
+      <div class="card feat"><div class="ic">◆</div><h3>多模型目录</h3>
+        <p>对话与推理模型统一编入 <code>/v1/models</code>，上下文窗口与能力标签随目录下发。</p></div>
+    </div>
+  </section>
+
+  <!-- 三步接入 -->
+  <section class="sec">
+    <p class="sec-label">三步接入</p>
+    <div class="grid g3">
+      <div class="card step"><div class="num">1</div><h3>启动服务</h3>
+        <p><code>python deepsink_server.py serve</code>，默认监听 <code>127.0.0.1:8788</code>，无需任何第三方依赖。</p></div>
+      <div class="card step"><div class="num">2</div><h3>创建 API key</h3>
+        <p>打开 <code>/platform</code> 开放平台签发密钥。完整 key 仅在创建时显示一次，之后只留掩码。</p></div>
+      <div class="card step"><div class="num">3</div><h3>填写 base_url</h3>
+        <p>把客户端指向 <code>http://127.0.0.1:8788/v1</code>，填入 key 与模型名，即可调用。</p></div>
+    </div>
+  </section>
+
+  <!-- 应答来源 -->
+  <section class="sec card">
+    <h2>应答来源，一个开关切换</h2>
+    <p class="sub">客户端只认协议，不关心背后是谁在应答。<code>deepsink.json</code> 里一个字段决定：</p>
+    <div class="flow">
+      <span class="node">客户端 · SDK · MC 模组</span><span class="arw">→</span>
+      <span class="node brand">DeepSink<br><small>鉴权 · 限流 · 计费 · 路由</small></span><span class="arw">→</span>
+      <span class="node">推理 worker<br><small>本机接单</small></span>
+      <span class="node">上游 API<br><small>OpenAI 兼容透传</small></span>
+      <span class="node">回显<br><small>本地自测</small></span>
+    </div>
+    <p class="sub" style="margin:14px 0 0">接入方无需关心后端差异——换协议、换模型、换应答方，都只在服务侧完成。</p>
+  </section>
+
+  <!-- 截图 -->
+  <section class="sec" id="shots">
+    <p class="sec-label">产品一览</p>
+    <div class="shots">
+      <figure class="shot wide" style="margin:0">
+        <img src="assets/shot-index.png" alt="DeepSink 官网首页" loading="lazy">
+        <figcaption>官网 · 产品定位与接入信息</figcaption>
+      </figure>
+      <figure class="shot" style="margin:0">
+        <img src="assets/shot-platform.png" alt="DeepSink 开放平台控制台" loading="lazy">
+        <figcaption>开放平台 · 密钥与用量</figcaption>
+      </figure>
+      <figure class="shot" style="margin:0">
+        <img src="assets/shot-chat.png" alt="DeepSink 网页版对话" loading="lazy">
+        <figcaption>网页版 · 对话与会话</figcaption>
+      </figure>
+      <figure class="shot" style="margin:0">
+        <img src="assets/shot-docs.png" alt="DeepSink 文档页" loading="lazy">
+        <figcaption>文档 · 双协议端点表</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <!-- 接入信息 + 定价 -->
+  <section class="sec grid g2">
+    <div class="card">
+      <h2>接入信息</h2>
+      <p class="sub">填入任意支持自定义 base_url 的客户端即可。</p>
+      <div class="kv">
+        <div class="k">OpenAI Base</div><div><code>http://127.0.0.1:8788/v1</code></div>
+        <div class="k">Anthropic Base</div><div><code>http://127.0.0.1:8788</code></div>
+        <div class="k">模型</div><div><code>deepsink-chat</code> · <code>deepsink-reasoner</code></div>
+      </div>
+      <p class="sub" style="margin-top:12px">密钥在开放平台创建；完整 key 仅创建时显示一次。</p>
+    </div>
+    <div class="card">
+      <h2>定价</h2>
+      <div class="price">
+        <div class="pitem"><div class="pn">输入</div><div class="pa">¥0.002<span>/1K tok</span></div></div>
+        <div class="pitem"><div class="pn">输出</div><div class="pa">¥0.008<span>/1K tok</span></div></div>
+        <div class="pitem"><div class="pn">新用户赠送</div><div class="pa">¥10.00</div></div>
+      </div>
+      <hr>
+      <p class="sub" style="margin:0">价格随 <code>deepsink.json:billing</code> 可调；所有变动记入额度流水。</p>
+    </div>
+  </section>
+
+  <div class="foot">DeepSink · 本地部署的 AI 服务平台<span class="sep">·</span><a href="api.html">接入文档</a><span class="sep">·</span><a href="faq.html">常见问题</a><span class="sep">·</span>MIT License</div>
+</div>
+
+<script>
+// 代码块复制按钮
+document.querySelectorAll("pre").forEach(function(pre){
+  var b = document.createElement("button");
+  b.className = "copy-btn"; b.textContent = "复制";
+  b.addEventListener("click", function(){
+    var t = pre.querySelector("code") ? pre.querySelector("code").textContent : pre.textContent;
+    navigator.clipboard.writeText(t).then(function(){
+      b.textContent = "已复制"; b.classList.add("done");
+      setTimeout(function(){ b.textContent = "复制"; b.classList.remove("done"); }, 1500);
+    });
+  });
+  pre.appendChild(b);
+});
+</script>
+</body>
+</html>
