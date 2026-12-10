@@ -219,8 +219,8 @@ mock_api/
 ## 仓库与发布
 
 - **Gitee（主仓库）**：<https://gitee.com/Mr_brainleech/deepsink>
-- **GitHub（自动镜像）**：<https://github.com/BrainLeech198/deepsink>，每次推送 Gitee 后自动同步。
-- **GitHub Pages**：`docs/` 目录即静态站点（产品首页 / 接入文档 / FAQ），在 GitHub 仓库 Settings → Pages 选择 `master` 分支 `/docs` 开启。
+- **GitHub（自动镜像）**：<https://github.com/BrainLeech198/deepsink_mock_api>，每次推送 Gitee 后自动同步。
+- **GitHub Pages**：产品首页、接入文档与 FAQ 源文件位于 `docs/`。当前仓库尚未启用 Pages；启用时在 Settings → Pages 选择 `master` 分支的 `/docs` 目录。
 - 截图来源：`_shots/`（本地，gitignore）；对外用的四张在 `docs/assets/`，由本机实例现拍（echo 后端）。
 
 ---
